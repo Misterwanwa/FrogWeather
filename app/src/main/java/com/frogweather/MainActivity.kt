@@ -44,6 +44,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.frogweather.ui.FrogVideoSelector
+import com.frogweather.ui.LaundryCard
+import com.frogweather.analysis.LaundryAdvisor
 import com.frogweather.analysis.ForecastConfidenceEngine
 import com.frogweather.analysis.HistoricalNormalCalculator
 import com.frogweather.analysis.HourlyWeatherPoint
@@ -425,6 +427,7 @@ class MainActivity : ComponentActivity() {
                     onRefreshLocation = { getLastLocation() },
                     onSearch = { city -> clearSuggestions(); fetchWeatherByCity(city) },
                     analysisUiState = _analysisUiState.value,
+                    allHourlyPoints = _allHourlyPoints.value,
                     selectedSport = _selectedSport.value,
                     selectedHistoryDays = _selectedHistoryDays.value,
                     onSelectSport = { sport -> updateSelectedSport(sport) },
@@ -1694,6 +1697,7 @@ fun FrogWeatherApp(
     onSelectTheme: (AppThemeId) -> Unit = {},
     onOpenCityImageSettings: () -> Unit = {},
     analysisUiState: AnalysisUiState = AnalysisUiState(),
+    allHourlyPoints: List<HourlyWeatherPoint> = emptyList(),
     selectedSport: SportType = SportType.RUNNING,
     selectedHistoryDays: Int = 14,
     onSelectSport: (SportType) -> Unit = {},
@@ -1993,6 +1997,28 @@ fun FrogWeatherApp(
                                     details = details,
                                     onOpenAnalysis = { onTabSelected(AppTab.ANALYSIS) }
                                 )
+
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                val laundryAdvice = remember(
+                                    allHourlyPoints,
+                                    analysisUiState.hourlyPoints,
+                                    analysisUiState.utcOffsetSeconds,
+                                    details.temperature,
+                                    details.humidity,
+                                    details.windSpeed,
+                                    details.rainMm
+                                ) {
+                                    LaundryAdvisor.evaluateFromNow(
+                                        hourlyPoints = allHourlyPoints.ifEmpty { analysisUiState.hourlyPoints },
+                                        utcOffsetSeconds = analysisUiState.utcOffsetSeconds,
+                                        fallbackTempC = details.temperature,
+                                        fallbackHumidityPct = details.humidity,
+                                        fallbackWindMs = details.windSpeed,
+                                        fallbackRainMm = details.rainMm
+                                    )
+                                }
+                                LaundryCard(advice = laundryAdvice)
 
                                 Spacer(modifier = Modifier.height(24.dp))
 
