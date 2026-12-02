@@ -63,38 +63,38 @@ object ClothingAdvisor {
 
         val layers = when (tier) {
             ThermalTier.FREEZING -> mutableListOf(
-                "Thermo-Unterwäsche",
-                "Warmer Fleece- oder Wollpullover",
-                "Gefütterte Winterjacke",
-                "Lange gefütterte Hose & Winterschuhe",
-                "Mütze, Schal und Handschuhe"
+                "Winterjacke",
+                "Winterpullover",
+                "Hose",
+                "Handschuhe",
+                "Ohrenwärmer"
             )
             ThermalTier.COLD -> mutableListOf(
-                "Langarmshirt",
-                "Warmer Pullover oder Fleece",
-                "Übergangs- oder Winterjacke",
-                "Lange Hose & geschlossene Schuhe"
+                "dicke Jacke",
+                "Pullover",
+                "Shirt mit Jacke",
+                "Hose",
+                "Handschuhe",
+                "Ohrenwärmer"
             )
             ThermalTier.COOL -> mutableListOf(
-                "T-Shirt oder dünnes Langarmshirt",
-                "Leichter Pullover oder Strickjacke",
-                "Leichte Jacke oder Weste",
-                "Lange Hose & Sneaker"
+                "dünne Jacke",
+                "Shirt mit Jacke",
+                "Hose",
+                "Handschuhe"
             )
             ThermalTier.MILD -> mutableListOf(
-                "Atmungsaktives T-Shirt",
-                "Leichte Jacke oder Hoodie für den Schatten",
-                "Lange leichte Hose oder Chinos"
+                "dünne Jacke",
+                "Shirt",
+                "Hose"
             )
             ThermalTier.WARM -> mutableListOf(
-                "Luftiges T-Shirt oder Top",
-                "Kurze Hose oder leichter Rock/Leinenhose",
-                "Leichtes Schuhwerk"
+                "Shirt",
+                "Hose"
             )
             ThermalTier.HOT -> mutableListOf(
-                "Sehr leichte, helle Baumwoll- oder Leinenkleidung",
-                "Kurze Hose / luftiges Sommer-Outfit",
-                "Offene, bequeme Schuhe"
+                "Dünnes Shirt",
+                "Hose"
             )
         }
 
@@ -102,36 +102,31 @@ object ClothingAdvisor {
         val heavyRain = safePrecipProb >= 60 || safePrecipMm >= 1.5
         val rainGear = mutableListOf<String>()
         if (heavyRain) {
-            rainGear.add("Wasserdichte Regenjacke")
-            rainGear.add("Wasserabweisende Schuhe")
-            if (safeWind < 45.0) {
-                rainGear.add("Regenschirm")
-            }
+            rainGear.add("Regenschirm")
+            rainGear.add("Regenjacke")
         } else if (needsRainGear) {
+            rainGear.add("Regenschirm")
             if (safeWind >= 45.0) {
-                rainGear.add("Leichte Kapuzenjacke / Regenjacke (Schirm meiden)")
+                rainGear.add("Regenjacke")
             } else {
-                rainGear.add("Taschenschirm oder leichte Kapuzenjacke")
+                rainGear.add("dünne Regenjacke")
             }
         }
 
         val needsWindProtection = safeWind >= 28.0
         val windAdvice = when {
-            safeWind >= 45.0 -> "Starker Wind (${safeWind.toInt()} km/h): winddichte Hardshell tragen, Regenschirm meiden."
+            safeWind >= 45.0 -> "Starker Wind (${safeWind.toInt()} km/h): winddichte Jacke empfohlen."
             safeWind >= 28.0 -> "Spürbarer Wind (${safeWind.toInt()} km/h): winddichte Jacke oder Softshell empfohlen."
             else -> null
         }
 
         val needsSunProtection = safeUv >= 3.0
-        val needsColdProtection = effectiveTemp < 2.0
+        val needsColdProtection = false
         val sunOrColdProtection = buildList {
             if (safeUv >= 8.0) {
                 add("Hoher UV-Index (${String.format(Locale.GERMAN, "%.1f", safeUv)}): Sonnenschutz LSF 50+, Sonnenbrille & Kopfbedeckung")
             } else if (safeUv >= 3.0) {
                 add("UV-Schutz empfohlen: Sonnencreme LSF 30+ & Sonnenbrille")
-            }
-            if (needsColdProtection) {
-                add("Kälteschutz: Mütze, Schal und warme Handschuhe einpacken")
             }
         }.takeIf { it.isNotEmpty() }?.joinToString(" • ")
 
@@ -140,8 +135,6 @@ object ClothingAdvisor {
                 "Warm & regendicht anziehen (${tier.label}, ${String.format(Locale.GERMAN, "%.0f", effectiveTemp)} °C gefühlt)"
             heavyRain ->
                 "Regenkleidung einpacken (${tier.label}, ${String.format(Locale.GERMAN, "%.0f", effectiveTemp)} °C gefühlt)"
-            needsColdProtection ->
-                "Winterfest kleiden (${String.format(Locale.GERMAN, "%.0f", effectiveTemp)} °C gefühlt)"
             tier == ThermalTier.HOT && needsSunProtection ->
                 "Luftig kleiden & starken Sonnenschutz nutzen (${String.format(Locale.GERMAN, "%.0f", effectiveTemp)} °C)"
             else ->

@@ -30,21 +30,26 @@ class ClothingAndBriefingTest {
         val hot = ClothingAdvisor.recommendClothing(31.0, 32.0, 0, 5.0, 9.0)
 
         assertEquals(ThermalTier.FREEZING, freezing.thermalTier)
-        assertTrue(freezing.needsColdProtection)
+        assertFalse(freezing.needsColdProtection)
+        assertEquals(listOf("Winterjacke", "Winterpullover", "Hose", "Handschuhe", "Ohrenwärmer"), freezing.layers)
         assertEquals(ThermalTier.COLD, cold.thermalTier)
         assertTrue(cold.needsRainGear)
         assertTrue(cold.needsWindProtection)
-        assertFalse(cold.rainGear.contains("Regenschirm")) // >= 45 km/h warns against umbrella
+        assertEquals(listOf("Regenschirm", "Regenjacke"), cold.rainGear)
         assertEquals(ThermalTier.COOL, cool.thermalTier)
+        assertEquals(listOf("Regenschirm", "dünne Regenjacke"), cool.rainGear)
         assertEquals(ThermalTier.MILD, mild.thermalTier)
+        assertEquals(listOf("dünne Jacke", "Shirt", "Hose"), mild.layers)
         assertEquals(ThermalTier.WARM, warm.thermalTier)
+        assertEquals(listOf("Shirt", "Hose"), warm.layers)
         assertEquals(ThermalTier.HOT, hot.thermalTier)
+        assertEquals(listOf("Dünnes Shirt", "Hose"), hot.layers)
         assertTrue(hot.needsSunProtection)
         assertTrue(hot.sunOrColdProtection!!.contains("LSF 50+"))
     }
 
     @Test
-    fun clothingAdvisor_omitsUmbrellaForModerateRainUnderStrongWind() {
+    fun clothingAdvisor_recommendsUmbrellaAndRainJacketForModerateRainUnderStrongWind() {
         val rec = ClothingAdvisor.recommendClothing(
             tempC = 12.0,
             feelsLikeC = 10.0,
@@ -53,9 +58,8 @@ class ClothingAndBriefingTest {
             uvIndex = 2.0
         )
         assertTrue(rec.needsRainGear)
-        assertTrue(rec.rainGear.none { it.contains("Taschenschirm", ignoreCase = true) })
-        assertTrue(rec.rainGear.any { it.contains("Kapuzenjacke", ignoreCase = true) })
-        assertTrue(rec.windAdvice!!.contains("Schirm meiden", ignoreCase = true))
+        assertEquals(listOf("Regenschirm", "Regenjacke"), rec.rainGear)
+        assertTrue(rec.windAdvice!!.contains("Starker Wind", ignoreCase = true))
     }
 
     @Test
